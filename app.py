@@ -1,12 +1,14 @@
+
 import logging
 import os
 
 from dotenv import load_dotenv
 from flask import Flask
+from psycopg import Error as PsycopgError
 
-load_dotenv()  # reads a local .env file if one exists; real env vars take precedence
+load_dotenv()
 
-from db import get_pool  # noqa: E402  (import after env is loaded)
+from db import get_pool
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -30,13 +32,13 @@ def db_check():
         with get_pool().connection(timeout=5) as conn:
             now = conn.execute("SELECT NOW()").fetchone()[0]
         return f"DB connection successful: {now}", 200
-    except Exception as error:  # report any DB failure as 500, like the Node.js version
-        log.error("DB connection failed: %s", error)
-        return "Database connection failed", 500
+    except (PsycopgError, OSError, TimeoutError) as error:
+      log.error("DB connection failed: %s", error)
+    return "Database connection failed", 500
 
 
 if __name__ == "__main__":
     # Development server only. In production run: gunicorn --bind 0.0.0.0:3000 app:app
-    port = int(os.environ.get("PORT", 3000))
+    port = int(os.environ.get("PORT", "3000"))
     log.info("App is running on port %s", port)
     app.run(host="0.0.0.0", port=port)
