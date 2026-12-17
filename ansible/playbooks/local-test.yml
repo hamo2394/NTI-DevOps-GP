@@ -1,0 +1,36 @@
+
+---
+- name: Task 3 - Local Ansible Test
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Display operating system
+      ansible.builtin.debug:
+        msg: "Running on {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: Ensure required packages are installed
+      ansible.builtin.apt:
+        name:
+          - curl
+          - nginx
+          - chrony
+        state: present
+        update_cache: true
+
+    - name: Ensure time synchronization is enabled
+      ansible.builtin.service:
+        name: chrony
+        state: started
+        enabled: true
+
+    - name: Verify NGINX is installed
+      ansible.builtin.command: nginx -v
+      register: nginx_version
+      changed_when: false
+
+    - name: Display NGINX version
+      ansible.builtin.debug:
+        var: nginx_version.stderr

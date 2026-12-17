@@ -1,0 +1,11 @@
+---
+- name: Configure and deploy NTI DevOps application
+  hosts: app
+  become: true
+
+  roles:
+    - common
+    - docker
+    - nginx
+    - app
+    - security

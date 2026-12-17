@@ -1,0 +1,7 @@
+---
+postgresql_service: postgresql
+postgresql_port: 5432
+postgresql_database: appdb
+postgresql_user: appuser
+postgresql_version: 16
+postgresql_max_connections: 100

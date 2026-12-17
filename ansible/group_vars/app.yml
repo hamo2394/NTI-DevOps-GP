@@ -1,0 +1,24 @@
+---
+# Application configuration
+app_name: nti-flask-app
+app_port: 3000
+app_container_port: 3000
+
+docker_image: "hamo011/nti-flask-app:latest"
+
+nginx_http_port: 80
+nginx_https_port: 443
+
+app_user: appuser
+
+docker_log_max_size: "10m"
+docker_log_max_file: "3"
+
+app_healthcheck_path: /healthz
+
+# Database connection
+db_host: "{{ hostvars[groups['database'][0]]['ansible_host'] | default(groups['database'][0]) }}"
+db_port: 5432
+db_name: appdb
+db_user: appuser
+db_password: "{{ vault_db_password }}"
